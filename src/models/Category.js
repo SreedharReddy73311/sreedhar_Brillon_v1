@@ -15,7 +15,7 @@ const CategorySchema = new mongoose.Schema({
   },
   description: {
     type: String,
-    required: [true, 'Please add a description'],
+    default: '',
     maxlength: [500, 'Description can not be more than 500 characters']
   }
 }, {

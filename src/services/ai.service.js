@@ -1,5 +1,44 @@
 const { GoogleGenAI } = require('@google/genai');
 
+const sanitizeJsonString = (str) => {
+  let result = '';
+  let inString = false;
+  let escaped = false;
+  
+  for (let i = 0; i < str.length; i++) {
+    const char = str[i];
+    
+    if (inString) {
+      if (escaped) {
+        result += char;
+        escaped = false;
+      } else if (char === '\\') {
+        result += char;
+        escaped = true;
+      } else if (char === '"') {
+        result += char;
+        inString = false;
+      } else if (char === '\n') {
+        result += '\\n';
+      } else if (char === '\r') {
+        result += '\\r';
+      } else if (char === '\t') {
+        result += '\\t';
+      } else if (char.charCodeAt(0) < 32) {
+        result += '\\u' + ('0000' + char.charCodeAt(0).toString(16)).slice(-4);
+      } else {
+        result += char;
+      }
+    } else {
+      if (char === '"') {
+        inString = true;
+      }
+      result += char;
+    }
+  }
+  return result;
+};
+
 const generateCourseContent = async (courseName) => {
   const apiKey = process.env.GEMINI_API_KEY;
   
@@ -148,7 +187,7 @@ Course Name: ${courseName}`;
       });
 
       const jsonString = response.text;
-      return JSON.parse(jsonString);
+      return JSON.parse(sanitizeJsonString(jsonString));
     } catch (error) {
       console.error(`Error calling Gemini API (Retries left: ${retries - 1}):`, error.message || error);
       

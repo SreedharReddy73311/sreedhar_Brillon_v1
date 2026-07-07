@@ -1,3 +1,10 @@
+const dns = require('dns');
+try {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+} catch (err) {
+  console.warn("Failed to set custom DNS servers:", err.message);
+}
+
 require('dotenv').config();
 const app = require('./app');
 const connectDB = require('./config/db');

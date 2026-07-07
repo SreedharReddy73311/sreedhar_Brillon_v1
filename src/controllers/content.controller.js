@@ -44,7 +44,21 @@ const deleteController = (serviceMethod) => async (req, res, next) => {
 };
 
 // Course Controllers
-exports.createCourse = createController(contentService.createCourse);
+exports.createCourse = async (req, res, next) => {
+  try {
+    const result = await contentService.createCourse(req.body);
+    
+    // Asynchronously broadcast email to all users
+    const { sendNewCourseEmailNotification } = require('../services/emailService');
+    sendNewCourseEmailNotification(result).catch(err => 
+      console.error('Failed to send course release email:', err.message)
+    );
+
+    res.status(201).json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+};
 exports.getCourses = getController(contentService.getCourses, 'domainId');
 exports.getCourse = getByIdController(contentService.getCourseById);
 exports.updateCourse = updateController(contentService.updateCourse);

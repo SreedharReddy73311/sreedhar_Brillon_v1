@@ -28,6 +28,12 @@ exports.generateAndSaveCourse = async (req, res) => {
       status: 'draft' // Keep as draft initially
     });
 
+    // Asynchronously broadcast email to all users for the AI-generated course
+    const { sendNewCourseEmailNotification } = require('../services/emailService');
+    sendNewCourseEmailNotification(course).catch(err => 
+      console.error('Failed to send AI course release email:', err.message)
+    );
+
     // 3. Process Modules
     if (generatedData.modules && Array.isArray(generatedData.modules)) {
       for (let i = 0; i < generatedData.modules.length; i++) {

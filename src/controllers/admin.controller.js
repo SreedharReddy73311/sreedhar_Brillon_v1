@@ -261,6 +261,13 @@ exports.createEvent = async (req, res) => {
   try {
     req.body.createdBy = req.user.id;
     const event = await Event.create(req.body);
+
+    // Asynchronously broadcast email to all users
+    const { sendNewEventEmailNotification } = require('../services/emailService');
+    sendNewEventEmailNotification(event).catch(err => 
+      console.error('Failed to send event scheduled email:', err.message)
+    );
+
     res.status(201).json({ success: true, data: event });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
